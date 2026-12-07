@@ -7,6 +7,7 @@ namespace ScreenSound.Web.Services;
 
 public class AuthAPI : AuthenticationStateProvider
 {
+    private bool autenticado = false;
     private readonly HttpClient _httpClient;
 
     public AuthAPI(IHttpClientFactory httpClientFactory)
@@ -52,5 +53,17 @@ public class AuthAPI : AuthenticationStateProvider
         {
             return new AuthResponse(false, ["Login ou senha inválidos"]);
         }
+    }
+
+    public async Task LogoutAsync()
+    {
+        await _httpClient.PostAsync("auth/logout", null);
+        NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
+    }
+
+    public async Task<bool> IsAuthenticatedAsync()
+    {
+        var state = await GetAuthenticationStateAsync();
+        return state.User.Identity?.IsAuthenticated ?? false;
     }
 }
