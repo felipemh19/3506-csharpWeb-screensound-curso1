@@ -1,5 +1,6 @@
 ﻿@page "/logout"
 @inject AuthAPI AuthAPI
+@inject NavigationManager NavigationManager
 
 @code {
     protected override async Task OnInitializedAsync()
@@ -8,5 +9,6 @@
             await AuthAPI.LogoutAsync();
 
         await base.OnInitializedAsync();
+        NavigationManager.NavigateTo("/");
     }
 }

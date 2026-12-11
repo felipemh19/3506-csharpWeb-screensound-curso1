@@ -40,7 +40,7 @@ public class AuthAPI : AuthenticationStateProvider
         return new AuthenticationState(pessoa);
     }
 
-    public async Task<AuthResponse?> LoginAsync(string email, string password)
+    public async Task<AuthResponse> LoginAsync(string email, string password)
     {
         var response = await _httpClient.PostAsJsonAsync("auth/login?useCookies=true", new { email, password });
 
