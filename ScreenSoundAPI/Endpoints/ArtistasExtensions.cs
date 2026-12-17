@@ -121,7 +121,7 @@ public static class ArtistasExtensions
             return Results.Created();
         });
 
-        artistasGroup.MapGet("artistas/{id}/avaliacao", (
+        artistasGroup.MapGet("/{id}/avaliacao", (
             HttpContext context,
             int id,
             [FromServices] ArtistaDAL artistaDAL,
