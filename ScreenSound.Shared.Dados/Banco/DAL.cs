@@ -4,7 +4,7 @@ using ScreenSound.Shared.Modelos.Modelos;
 namespace ScreenSound.Shared.Dados.Banco;
 
 public class DAL<T> 
-    where T : Base
+    where T : class
 {
     protected readonly ScreenSoundContext _context;
     private readonly DbSet<T> _dbSet;

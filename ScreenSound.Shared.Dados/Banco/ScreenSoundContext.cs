@@ -20,10 +20,14 @@ public class ScreenSoundContext : IdentityDbContext<PessoaComAcesso, PerfilDeAce
             .WithMany(g => g.Musicas)
             .UsingEntity(j => j.ToTable("MusicasGeneros"));
 
+        modelBuilder.Entity<AvaliacaoArtista>()
+            .HasKey(aa => new { aa.ArtistaId, aa.PessoaId });
+
         base.OnModelCreating(modelBuilder);
     }
 
     public DbSet<Artista> Artistas { get; set; }
     public DbSet<Musica> Musicas { get; set; }
     public DbSet<Genero> Generos { get; set; }
+    public DbSet<AvaliacaoArtista> AvaliacaoArtistas { get; set; }
 }

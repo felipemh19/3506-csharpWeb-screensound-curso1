@@ -6,6 +6,7 @@ public class Artista : Base
     public string FotoPerfil { get; set; } = string.Empty;
     public string Bio { get; set; } = string.Empty;
     public virtual ICollection<Musica> Musicas { get; set; } = [];
+    public virtual ICollection<AvaliacaoArtista> Avaliacoes { get; set; } = [];
 
     public Artista() { }
 
@@ -18,6 +19,18 @@ public class Artista : Base
     public void AdicionarMusica(Musica musica)
     {
         Musicas.Add(musica);
+    }
+
+    public void AdicionarAvaliacao(int pessoaId, int nota)
+    {
+        //nota = Math.Min(Math.Max(nota, 1), 5); // Garante que a nota esteja entre 1 e 5
+        nota = Math.Clamp(nota, 1, 5); // Garante que a nota esteja entre 1 e 5
+
+        Avaliacoes.Add(new AvaliacaoArtista { 
+            ArtistaId = this.Id, 
+            PessoaId = pessoaId, 
+            Nota = nota 
+        });
     }
 
     public void ExibirDiscografia()

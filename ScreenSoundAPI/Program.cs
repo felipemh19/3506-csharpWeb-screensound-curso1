@@ -18,6 +18,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<MusicaDAL>();
 builder.Services.AddScoped<ArtistaDAL>();
 builder.Services.AddScoped<GeneroDAL>();
+builder.Services.AddScoped<DAL<PessoaComAcesso>>();
 
 builder.Services.AddCors(
     options => options.AddPolicy(

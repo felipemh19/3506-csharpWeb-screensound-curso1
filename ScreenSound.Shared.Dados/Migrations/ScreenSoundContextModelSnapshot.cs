@@ -165,6 +165,24 @@ namespace ScreenSound.Migrations
                     b.ToTable("Artistas");
                 });
 
+            modelBuilder.Entity("ScreenSound.Shared.Modelos.Modelos.AvaliacaoArtista", b =>
+                {
+                    b.Property<int>("ArtistaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PessoaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Nota")
+                        .HasColumnType("int");
+
+                    b.HasKey("ArtistaId", "PessoaId");
+
+                    b.HasIndex("PessoaId");
+
+                    b.ToTable("AvaliacaoArtistas");
+                });
+
             modelBuilder.Entity("ScreenSound.Shared.Modelos.Modelos.Genero", b =>
                 {
                     b.Property<int>("Id")
@@ -374,6 +392,25 @@ namespace ScreenSound.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ScreenSound.Shared.Modelos.Modelos.AvaliacaoArtista", b =>
+                {
+                    b.HasOne("ScreenSound.Shared.Modelos.Modelos.Artista", "Artista")
+                        .WithMany("Avaliacoes")
+                        .HasForeignKey("ArtistaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ScreenSound.Shared.Modelos.Modelos.PessoaComAcesso", "Pessoa")
+                        .WithMany()
+                        .HasForeignKey("PessoaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Artista");
+
+                    b.Navigation("Pessoa");
+                });
+
             modelBuilder.Entity("ScreenSound.Shared.Modelos.Modelos.Musica", b =>
                 {
                     b.HasOne("ScreenSound.Shared.Modelos.Modelos.Artista", "Artista")
@@ -385,6 +422,8 @@ namespace ScreenSound.Migrations
 
             modelBuilder.Entity("ScreenSound.Shared.Modelos.Modelos.Artista", b =>
                 {
+                    b.Navigation("Avaliacoes");
+
                     b.Navigation("Musicas");
                 });
 #pragma warning restore 612, 618

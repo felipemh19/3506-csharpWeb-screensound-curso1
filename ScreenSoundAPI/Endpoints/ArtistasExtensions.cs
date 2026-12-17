@@ -2,7 +2,9 @@
 using ScreenSound.API.Converters;
 using ScreenSound.Shared.Dados.Banco;
 using ScreenSound.Shared.DTOs.Requests.Artista;
+using ScreenSound.Shared.DTOs.Responses;
 using ScreenSound.Shared.Modelos.Modelos;
+using System.Security.Claims;
 
 namespace ScreenSound.API.Endpoints;
 
@@ -82,6 +84,70 @@ public static class ArtistasExtensions
 
             dal.Deletar(artista);
             return Results.NoContent();
+        });
+
+        artistasGroup.MapPost("/avaliacao", (
+            HttpContext context,
+            [FromBody] AvaliacaoArtistaRequest avaliacaoArtistaRequest,
+            [FromServices] ArtistaDAL artistaDal,
+            [FromServices] DAL<PessoaComAcesso> pessoaDAL
+            ) =>
+        {
+            var artista = artistaDal.RecuperarComAvaliacao(avaliacaoArtistaRequest.ArtistaId);
+
+            if (artista is null)
+                return Results.NotFound();
+
+            var email = context.User.Claims.
+                FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value
+                ?? throw new InvalidOperationException("Pessoa não autenticada.");
+
+            var pessoa = pessoaDAL.
+                RecuperarPor(p => p.Email!.Equals(email)) 
+                ?? throw new InvalidOperationException("Pessoa não autenticada.");
+
+            var avaliacao = artista.Avaliacoes.FirstOrDefault(a => a.PessoaId == pessoa.Id);
+
+            if (avaliacao is null)
+            {
+                artista.AdicionarAvaliacao(pessoa.Id, avaliacaoArtistaRequest.Nota);
+            }
+            else
+            {
+                avaliacao.Nota = Math.Clamp(avaliacaoArtistaRequest.Nota, 1, 5);
+            }
+            
+            artistaDal.Atualizar(artista);
+            return Results.Created();
+        });
+
+        artistasGroup.MapGet("artistas/{id}/avaliacao", (
+            HttpContext context,
+            int id,
+            [FromServices] ArtistaDAL artistaDAL,
+            [FromServices] DAL<PessoaComAcesso> pessoaDAL
+            ) =>
+        {
+            var artista = artistaDAL.RecuperarComAvaliacao(id);
+
+            if (artista is null)
+                return Results.NotFound();
+
+            var email = context.User.Claims.
+                FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value
+                ?? throw new InvalidOperationException("Pessoa não autenticada.");
+
+            var pessoa = pessoaDAL.
+                RecuperarPor(p => p.Email!.Equals(email)) 
+                ?? throw new InvalidOperationException("Pessoa não autenticada.");
+
+            var avaliacao = artista.Avaliacoes.FirstOrDefault(a => a.PessoaId == pessoa.Id);
+
+            if (avaliacao is null)
+                return Results.NotFound();
+
+            var response = new AvaliacaoArtistaResponse(avaliacao.ArtistaId, avaliacao.Nota);
+            return Results.Ok(response);
         });
     }
 }
