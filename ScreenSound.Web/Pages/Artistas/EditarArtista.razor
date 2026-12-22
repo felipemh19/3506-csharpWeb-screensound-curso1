@@ -20,22 +20,27 @@
                       Required="true"
                       RequiredError="Campo obrigatório" />
 
-        <MudStack Row="true" Class="d-flex justify-end mt-4">
-            <MudButton Variant="Variant.Outlined"
-                       Color="Color.Primary"
-                       OnClick="@Cancel">
-                Cancelar
-            </MudButton>
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Error"
-                       OnClick="@DeleteArtistaAsync">
-                Excluir
-            </MudButton>
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       OnClick="@UpdateArtistaAsync">
-                Salvar
-            </MudButton>
+        <MudStack Row="true" Class="d-flex justify-space-between mt-4">
+            
+            <MudRating @bind-SelectedValue="Classificacao" @onclick="RateArtista" />
+
+            <div>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           OnClick="@Cancel">
+                    Cancelar
+                </MudButton>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Error"
+                           OnClick="@DeleteArtistaAsync">
+                    Excluir
+                </MudButton>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="@UpdateArtistaAsync">
+                    Salvar
+                </MudButton>
+            </div>            
         </MudStack>
     </MudForm>
 </MudPaper>
@@ -48,6 +53,7 @@
     [Parameter]
     public string? NomeArtista { get; set; }
     public ArtistaResponse? Artista { get; set; }
+    public int Classificacao { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,6 +64,7 @@
             nome = Artista.Nome;
             bio = Artista.Bio;
             fotoPerfil = Artista.FotoPerfil;
+            Classificacao = Convert.ToInt32(Artista.Classificacao);
         }
     }
 
@@ -75,5 +82,10 @@
     private void Cancel()
     {
         navigationManager.NavigateTo("/Artistas");
+    }
+
+    private async Task RateArtista()
+    {
+        await artistaAPI.RateArtistaAsync(Artista!.Id, Classificacao);
     }
 }

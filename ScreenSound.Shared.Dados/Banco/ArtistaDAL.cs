@@ -8,12 +8,29 @@ public class ArtistaDAL : DAL<Artista>
     public ArtistaDAL(ScreenSoundContext context) 
         : base(context) { }
 
-    public Artista? RecuperarComAvaliacao(int Id)
+    public IEnumerable<Artista> ListarComAvaliacao()
+    {
+        var artistas = _context.Artistas
+            .Include(a => a.Avaliacoes)
+            .ToList();
+
+        return artistas;
+    }
+
+    public Artista? RecuperarPorIdComAvaliacao(int id)
     {
         var artista = _context.Artistas
             .Include(a => a.Avaliacoes)
-            .FirstOrDefault(a => a.Id == Id);
+            .FirstOrDefault(a => a.Id == id);
 
+        return artista;
+    }
+
+    public Artista? RecuperarNomeComAvaliacao(string nome)
+    {
+        var artista = _context.Artistas
+            .Include(a => a.Avaliacoes)
+            .FirstOrDefault(a => a.Nome == nome);
         return artista;
     }
 }

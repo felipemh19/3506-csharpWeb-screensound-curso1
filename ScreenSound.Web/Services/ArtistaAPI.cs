@@ -37,4 +37,15 @@ public class ArtistaAPI
     {
         await _httpClient.DeleteAsync($"artistas/{id}");
     }
+
+    public async Task RateArtistaAsync(int artistaId, double nota)
+    {
+        var ratingRequest = new { ArtistaId = artistaId, Nota = nota };
+        await _httpClient.PostAsJsonAsync("artistas/avaliacao", ratingRequest);
+    }
+
+    public async Task<AvaliacaoArtistaResponse?> GetArtistaRatingByLoggedUserAsync(int artistaId)
+    {
+        return await _httpClient.GetFromJsonAsync<AvaliacaoArtistaResponse>($"artistas/{artistaId}/avaliacao");
+    }
 }

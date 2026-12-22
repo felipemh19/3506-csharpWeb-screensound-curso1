@@ -18,7 +18,7 @@ public static class ArtistasExtensions
 
         artistasGroup.MapGet("/", ([FromServices] ArtistaDAL dal) =>
         {
-            var artistas = dal.Listar();
+            var artistas = dal.ListarComAvaliacao();
 
             var response = ArtistaConverter.EntityListToResponseList(artistas);
             return Results.Ok(response);
@@ -26,7 +26,7 @@ public static class ArtistasExtensions
 
         artistasGroup.MapGet("/{nome}", ([FromServices] ArtistaDAL dal, string nome) =>
         {
-            var artista = dal.RecuperarPor(a => a.Nome.ToUpper().Equals(nome.ToUpper()));
+            var artista = dal.RecuperarNomeComAvaliacao(nome);
 
             if (artista is null)
                 return Results.NotFound();
@@ -93,7 +93,7 @@ public static class ArtistasExtensions
             [FromServices] DAL<PessoaComAcesso> pessoaDAL
             ) =>
         {
-            var artista = artistaDal.RecuperarComAvaliacao(avaliacaoArtistaRequest.ArtistaId);
+            var artista = artistaDal.RecuperarPorIdComAvaliacao(avaliacaoArtistaRequest.ArtistaId);
 
             if (artista is null)
                 return Results.NotFound();
@@ -128,7 +128,7 @@ public static class ArtistasExtensions
             [FromServices] DAL<PessoaComAcesso> pessoaDAL
             ) =>
         {
-            var artista = artistaDAL.RecuperarComAvaliacao(id);
+            var artista = artistaDAL.RecuperarPorIdComAvaliacao(id);
 
             if (artista is null)
                 return Results.NotFound();
